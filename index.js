@@ -35,12 +35,15 @@ app.use((req,res,next)=>{
 })  
   
 
-let mongoURL=process.env.Mongo_URL;
-mongoose.connect(mongoURL);
-let connection=mongoose.connection;
-connection.once("open",()=>{
-    console.log("Connection is OK")
-})
+const mongoURL=process.env.Mongo_URL;
+
+mongoose.connect(mongoURL)
+    .then(() => {
+        console.log("MongoDB Connection is OK");
+    })
+    .catch((error) => {
+        console.error("MongoDB Connection Failed:", error.message);
+    });
 
 
 app.use("/api/user",userRouter);
