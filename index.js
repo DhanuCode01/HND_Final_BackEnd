@@ -36,7 +36,6 @@ app.use((req,res,next)=>{
   
 
 const mongoURL=process.env.Mongo_URL;
-
 mongoose.connect(mongoURL)
     .then(() => {
         console.log("MongoDB Connection is OK");
