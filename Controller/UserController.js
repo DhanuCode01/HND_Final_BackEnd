@@ -2,6 +2,8 @@ import users from "../Models/User.js";
 import bcrypt from "bcrypt";
 import jwt  from "jsonwebtoken"; //get http reqest (json wep token eka amunamma)
 import dotenv from "dotenv"
+import { isToken } from "../Validation/TokenValidation.js";
+import { isItAdmin } from "../Validation/UserValidation.js";
 
 dotenv.config();
 
@@ -51,9 +53,10 @@ export async function LoginUser(req,res){                    //To run await, the
                         type:user.type,
                         profilePicture:user.profilePicture,
                         phone:user.phone
-                    },process.env.jwt_SECRET)
+                    },process.env.jwt_SECRET/* ,{ expiresIn: "2m" } */ )// "2m" means 2 minutes
     
-                    res.json({success:"Login Successfuly",token:token
+                    res.json({success:"Login Successfuly",token:token,
+                        user:user 
                         
                     })
             }else{
@@ -69,5 +72,53 @@ export async function LoginUser(req,res){                    //To run await, the
 
 
     }
+}
+
+export async function findUser(req,res) {
+    
+    if (req.user==null){           //if you have a token
+        res.status(401).json({
+            Message:"pleace login and Try again"   
+        })
+        return;
+    }
+    
+    try {
+
+        if(isItAdmin(req)){
+            res.json({success:"Admin",  
+            })
+        }else{
+            res.json({success:"Customer"  
+            })
+        }
+    }catch(error){
+            console.log(error)                                                       //If the lines are not running, it is a connection error.
+            res.status(500).json({
+               error:"database connection un successfully"})
+    }
+    
+}
+
+
+export async function getAllUser(req,res) {
+    isToken(req,res);//if you have a token
+    
+    try {
+        
+        if(isItAdmin(req)){
+            const user=await users.find();             //The line below in the try will not run until the user fine.  
+            res.status(200).json(user);
+            
+        }else{
+            res.status(402).json({error:"Not Permission"  
+            })
+        }
+    }catch(error){
+            console.log(error)                                                       //If the lines are not running, it is a connection error.
+            res.status(500).json({
+               error:"database connection un successfully"})
+    }
+    
 }
 
